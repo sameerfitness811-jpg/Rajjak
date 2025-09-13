@@ -1,0 +1,1632 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Shop the best affiliate deals on health, electronics, and more at My Affiliate Store.">
+  <meta name="keywords" content="affiliate deals, product reviews, YouTube tutorials">
+  <meta property="og:title" content="My Affiliate Store">
+  <meta property="og:description" content="Discover top deals and earn rewards with our affiliate products.">
+  <meta property="og:image" content="https://i.ibb.co/8K1kH3D/zandu-livital.jpg">
+  <title>My Affiliate Store - Best Deals on Health & Electronics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      overflow-x: hidden;
+    }
+    .video-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      loading: lazy;
+    }
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+    }
+    .content {
+      position: relative;
+      z-index: 1;
+      padding-bottom: 80px; /* Space for footer bar */
+    }
+    .swiper {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 0;
+      perspective: 1000px;
+    }
+    .swiper-slide {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.3s ease, scale 0.3s ease;
+      transform: perspective(1000px);
+      overflow: visible;
+      position: relative;
+      z-index: 5;
+    }
+    .swiper-slide:hover {
+      transform: perspective(1000px) rotateY(10deg);
+      z-index: 10;
+    }
+    .swiper-slide-active {
+      transform: scale(1.1);
+      z-index: 15;
+    }
+    .swiper-slide img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      z-index: 10;
+      position: relative;
+    }
+    .custom-button-prev, .custom-button-next {
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+    .custom-button-prev:hover, .custom-button-next:hover {
+      background: rgba(0, 0, 0, 0.8);
+    }
+    .swiper-pagination-bullet {
+      background: #a3bffa;
+    }
+    .swiper-pagination-bullet-active {
+      background: #4f46e5;
+    }
+    .header-section {
+      background: linear-gradient(to right, #34d399, #10b981);
+      padding: 24px 16px;
+      text-align: center;
+      color: white;
+    }
+    .ad-banner {
+      max-width: 728px;
+      margin: 16px auto;
+      text-align: center;
+    }
+    .ad-banner img {
+      width: 100%;
+      max-width: 728px;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+      loading: lazy;
+    }
+    .footer-ad {
+      max-width: 468px;
+      margin: 16px auto;
+      text-align: center;
+    }
+    .footer-ad img {
+      width: 100%;
+      max-width: 468px;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+      loading: lazy;
+    }
+    .footer-nav {
+      background: #f3f4f6;
+      padding: 8px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      z-index: 10;
+      box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .footer-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #1f2937;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 8px;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      flex: 1;
+      text-align: center;
+    }
+    .footer-nav a .icon {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+    .footer-nav a:hover .icon {
+      transform: scale(1.2) rotate(10deg);
+      color: #10b981;
+    }
+    .footer-nav a.active {
+      background: #10b981;
+      color: white;
+      animation: pulse 0.5s ease;
+    }
+    .footer-nav a.active .icon {
+      color: white;
+      animation: glow 1s ease infinite;
+    }
+    .footer-nav a span.label {
+      font-size: 0.8rem;
+    }
+    .search-bar {
+      max-width: 500px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+    .search-bar input {
+      width: 100%;
+      padding-right: 36px;
+      font-size: 0.9rem;
+    }
+    .search-bar::after {
+      content: '🔍';
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+    }
+    .profile-section {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      padding: 16px;
+      max-width: 600px;
+      margin: 16px auto;
+      text-align: center;
+    }
+    .article-section, .review-section {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      padding: 16px;
+      max-width: 800px;
+      margin: 16px auto;
+      text-align: left;
+    }
+    .article-section h3, .review-section h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .article-section a, .review-section p {
+      font-size: 0.9rem;
+      color: #1f2937;
+      line-height: 1.6;
+    }
+    .article-section a {
+      display: block;
+      margin-bottom: 8px;
+      text-decoration: none;
+    }
+    .article-section a:hover {
+      color: #10b981;
+    }
+    .profile-section input {
+      width: 100%;
+      max-width: 280px;
+      margin: 8px 0;
+      font-size: 0.9rem;
+    }
+    .profile-section table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+    .profile-section table th, .profile-section table td {
+      border: 1px solid #e5e7eb;
+      padding: 6px;
+      text-align: left;
+    }
+    .favorite-button {
+      cursor: pointer;
+      color: #ef4444;
+      font-size: 1.1rem;
+      margin-top: 8px;
+    }
+    .favorite-button.favorited {
+      color: #dc2626;
+    }
+    .deal-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #ef4444;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+    }
+    .price-tag {
+      color: #10b981;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .quick-view {
+      background: #4f46e5;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      display: inline-block;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 90%;
+      width: 320px;
+      text-align: center;
+      position: relative;
+    }
+    .category-modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 90%;
+      width: 400px;
+      text-align: center;
+      position: relative;
+    }
+    .category-modal-content button {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .category-modal-content button:hover {
+      background: #059669;
+    }
+    .modal-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .welcome-popup {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 280px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 100;
+      font-size: 0.85rem;
+    }
+    .sticky-cta {
+      position: fixed;
+      bottom: 90px; /* Above footer bar */
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 50;
+      display: none;
+      font-size: 0.9rem;
+    }
+    .whatsapp-button {
+      position: fixed;
+      bottom: 150px; /* Above footer bar */
+      right: 16px;
+      background: #25D366;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+    }
+    .whatsapp-button img {
+      width: 30px;
+      height: 30px;
+    }
+    .whatsapp-channel-button {
+      position: fixed;
+      bottom: 330px; /* Adjusted for footer bar */
+      left: 16px;
+      background: #25D366;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+    }
+    .whatsapp-channel-button img {
+      width: 30px;
+      height: 30px;
+    }
+    .telegram-channel-button {
+      position: fixed;
+      bottom: 270px; /* Adjusted for footer bar */
+      left: 16px;
+      background: #0088cc;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+    }
+    .telegram-channel-button img {
+      width: 30px;
+      height: 30px;
+    }
+    .youtube-subscribe-button {
+      position: fixed;
+      bottom: 210px; /* Adjusted for footer bar */
+      left: 16px;
+      background: #FF0000;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+    }
+    .youtube-subscribe-button img {
+      width: 30px;
+      height: 30px;
+    }
+    .instagram-subscribe-button {
+      position: fixed;
+      bottom: 150px; /* Above footer bar */
+      left: 16px;
+      background: #E1306C;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+    }
+    .instagram-subscribe-button img {
+      width: 30px;
+      height: 30px;
+    }
+    .whatsapp-popup {
+      position: fixed;
+      bottom: 210px; /* Above footer bar */
+      right: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 280px;
+      width: 90%;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 100;
+      font-size: 0.85rem;
+    }
+    .whatsapp-channel-popup {
+      position: fixed;
+      bottom: 390px; /* Adjusted for footer bar */
+      left: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 280px;
+      width: 90%;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 100;
+      font-size: 0.85rem;
+    }
+    .telegram-channel-popup {
+      position: fixed;
+      bottom: 330px; /* Adjusted for footer bar */
+      left: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 280px;
+      width: 90%;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 100;
+      font-size: 0.85rem;
+    }
+    .youtube-subscribe-popup {
+      position: fixed;
+      bottom: 270px; /* Adjusted for footer bar */
+      left: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 280px;
+      width: 90%;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 100;
+      font-size: 0.85rem;
+    }
+    .instagram-subscribe-popup {
+      position: fixed;
+      bottom: 210px; /* Above footer bar */
+      left: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 280px;
+      width: 90%;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 100;
+      font-size: 0.85rem;
+    }
+    .whatsapp-popup textarea,
+    .whatsapp-channel-popup textarea,
+    .telegram-channel-popup textarea,
+    .youtube-subscribe-popup textarea,
+    .instagram-subscribe-popup textarea {
+      width: 100%;
+      height: 60px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+      resize: none;
+      font-size: 0.85rem;
+    }
+    .whatsapp-popup button,
+    .whatsapp-channel-popup button {
+      background: #25D366;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin: 4px 0;
+      width: 100%;
+    }
+    .whatsapp-popup button:hover,
+    .whatsapp-channel-popup button:hover {
+      background: #20b658;
+    }
+    .telegram-channel-popup button {
+      background: #0088cc;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin: 4px 0;
+      width: 100%;
+    }
+    .telegram-channel-popup button:hover {
+      background: #0077b3;
+    }
+    .youtube-subscribe-popup button {
+      background: #FF0000;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin: 4px 0;
+      width: 100%;
+    }
+    .youtube-subscribe-popup button:hover {
+      background: #CC0000;
+    }
+    .instagram-subscribe-popup button {
+      background: #E1306C;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin: 4px 0;
+      width: 100%;
+    }
+    .instagram-subscribe-popup button:hover {
+      background: #C13584;
+    }
+    .video-section {
+      padding: 48px 16px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .video-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .video-card:hover {
+      transform: translateY(-5px);
+    }
+    .video-card iframe {
+      width: 100%;
+      height: 180px;
+      border-radius: 8px;
+      border: none;
+    }
+    .video-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 12px 0 8px;
+      color: #1f2937;
+    }
+    footer {
+      background: #1f2937;
+      color: white;
+      padding: 48px 16px 24px;
+      text-align: left;
+    }
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .footer-section h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .footer-section p, .footer-section a {
+      font-size: 0.85rem;
+      color: #d1d5db;
+      line-height: 1.6;
+    }
+    .footer-section a {
+      text-decoration: none;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .footer-section a:hover {
+      color: #10b981;
+    }
+    .social-icons {
+      display: flex;
+      gap: 12px;
+    }
+    .social-icons img {
+      width: 24px;
+      height: 24px;
+    }
+    .footer-bottom {
+      text-align: center;
+      margin-top: 24px;
+      border-top: 1px solid #374151;
+      padding-top: 16px;
+    }
+    .footer-bottom p {
+      font-size: 0.8rem;
+      color: #d1d5db;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    @keyframes glow {
+      0% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.5); }
+      50% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.8); }
+      100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.5); }
+    }
+    @media (max-width: 640px) {
+      .content {
+        padding-bottom: 60px; /* Space for footer bar */
+      }
+      .video-background {
+        display: none;
+      }
+      body {
+        background-image: url('https://via.placeholder.com/800x600?text=Fallback+Image');
+        background-size: cover;
+        background-position: center;
+      }
+      .swiper-slide img {
+        width: 100px;
+        height: 100px;
+      }
+      .swiper-slide {
+        padding: 12px;
+      }
+      .swiper-slide:hover {
+        transform: perspective(1000px) rotateY(5deg);
+      }
+      .swiper-slide-active {
+        transform: scale(1.05);
+      }
+      .ad-banner img {
+        max-width: 320px;
+        height: auto;
+      }
+      .footer-ad img {
+        max-width: 300px;
+        height: auto;
+      }
+      .header-section {
+        padding: 16px;
+      }
+      .header-section h1 {
+        font-size: 1.8rem;
+      }
+      .header-section p {
+        font-size: 0.9rem;
+      }
+      .footer-nav a {
+        padding: 6px;
+      }
+      .footer-nav a .icon {
+        font-size: 1rem;
+      }
+      .footer-nav a span.label {
+        font-size: 0.7rem;
+      }
+      .sticky-cta {
+        display: block;
+        bottom: 70px; /* Above footer bar */
+      }
+      .welcome-popup {
+        max-width: 90%;
+        right: 8px;
+        bottom: 140px;
+      }
+      .modal-content, .category-modal-content {
+        width: 90%;
+      }
+      .whatsapp-button {
+        bottom: 130px; /* Above footer bar */
+        right: 8px;
+        width: 44px;
+        height: 44px;
+      }
+      .whatsapp-button img {
+        width: 24px;
+        height: 24px;
+      }
+      .whatsapp-popup {
+        bottom: 190px; /* Above footer bar */
+        right: 8px;
+      }
+      .whatsapp-channel-button {
+        bottom: 310px; /* Adjusted for footer bar */
+        left: 8px;
+        width: 44px;
+        height: 44px;
+      }
+      .whatsapp-channel-button img {
+        width: 24px;
+        height: 24px;
+      }
+      .whatsapp-channel-popup {
+        bottom: 370px; /* Adjusted for footer bar */
+        left: 8px;
+      }
+      .telegram-channel-button {
+        bottom: 255px; /* Adjusted for footer bar */
+        left: 8px;
+        width: 44px;
+        height: 44px;
+      }
+      .telegram-channel-button img {
+        width: 24px;
+        height: 24px;
+      }
+      .telegram-channel-popup {
+        bottom: 315px; /* Adjusted for footer bar */
+        left: 8px;
+      }
+      .youtube-subscribe-button {
+        bottom: 200px; /* Adjusted for footer bar */
+        left: 8px;
+        width: 44px;
+        height: 44px;
+      }
+      .youtube-subscribe-button img {
+        width: 24px;
+        height: 24px;
+      }
+      .youtube-subscribe-popup {
+        bottom: 260px; /* Adjusted for footer bar */
+        left: 8px;
+      }
+      .instagram-subscribe-button {
+        bottom: 130px; /* Above footer bar */
+        left: 8px;
+        width: 44px;
+        height: 44px;
+      }
+      .instagram-subscribe-button img {
+        width: 24px;
+        height: 24px;
+      }
+      .instagram-subscribe-popup {
+        bottom: 190px; /* Above footer bar */
+        left: 8px;
+      }
+      .video-section {
+        padding: 24px 8px;
+      }
+      .video-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .video-card iframe {
+        height: 160px;
+      }
+      .video-card h3 {
+        font-size: 0.9rem;
+      }
+      .footer-content {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .footer-section {
+        text-align: center;
+      }
+      .social-icons {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Video Background -->
+  <video autoplay muted loop class="video-background">
+    <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+  <!-- Overlay -->
+  <div class="overlay"></div>
+
+  <!-- Welcome Popup -->
+  <div class="welcome-popup" id="welcome-popup">
+    <h3 class="text-base font-bold">Welcome!</h3>
+    <p class="text-xs mt-2">Browse deals, save favorites, and shop with confidence. Tap "Shop Now" to explore!</p>
+    <button class="bg-green-500 text-white px-4 py-2 rounded mt-3 hover:bg-green-600 text-sm" onclick="closeWelcomePopup()">Got It!</button>
+  </div>
+
+  <!-- Quick View Modal -->
+  <div class="modal" id="quick-view-modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeQuickView()">✖</span>
+      <img id="modal-image" src="" alt="" class="w-32 h-32 mx-auto rounded-lg">
+      <h3 id="modal-name" class="text-lg font-semibold mt-3"></h3>
+      <p id="modal-description" class="text-gray-700 mt-2 text-sm"></p>
+      <p id="modal-price" class="price-tag text-base mt-2"></p>
+      <a id="modal-link" href="#" target="_blank" class="bg-red-500 text-white px-4 py-2 rounded-lg mt-3 hover:bg-red-600 text-sm">Shop Now</a>
+    </div>
+  </div>
+
+  <!-- Category Selection Modal -->
+  <div class="modal" id="category-modal">
+    <div class="category-modal-content">
+      <span class="modal-close" onclick="closeCategoryModal()">✖</span>
+      <h3 class="text-lg font-semibold mb-4">Select Category</h3>
+      <button data-category="all" onclick="filterByCategory('all')">All</button>
+      <button data-category="super-sellers" onclick="filterByCategory('super-sellers')">Super Sellers</button>
+      <button data-category="accessories" onclick="filterByCategory('accessories')">Accessories</button>
+      <button data-category="electronics" onclick="filterByCategory('electronics')">Electronics</button>
+      <button data-category="mens" onclick="filterByCategory('mens')">Mens</button>
+    </div>
+  </div>
+
+  <!-- WhatsApp Chat Popup -->
+  <div class="whatsapp-popup" id="whatsapp-popup">
+    <span class="modal-close" onclick="closeWhatsAppPopup()">✖</span>
+    <h3 class="text-base font-bold text-gray-900">Chat with Us</h3>
+    <p class="text-xs mt-2 text-gray-700">Ask about deals or products!</p>
+    <textarea id="whatsapp-message" placeholder="Hi! I'm interested in your deals!" class="mt-2"></textarea>
+    <button onclick="sendWhatsAppMessage()" class="w-full">Send via WhatsApp</button>
+  </div>
+
+  <!-- WhatsApp Channel Popup -->
+  <div class="whatsapp-channel-popup" id="whatsapp-channel-popup">
+    <span class="modal-close" onclick="closeWhatsAppChannelPopup()">✖</span>
+    <h3 class="text-base font-bold text-gray-900">Join Our WhatsApp Channel</h3>
+    <p class="text-xs mt-2 text-gray-700">Get exclusive deals and updates!</p>
+    <button onclick="joinWhatsAppChannel()" class="w-full">Join Channel</button>
+    <p class="text-xs mt-2 text-gray-700">Or send us a message:</p>
+    <textarea id="whatsapp-channel-message" placeholder="Hi! I have a question about your channel!" class="mt-2"></textarea>
+    <button onclick="sendChannelMessage()" class="w-full">Send Message</button>
+  </div>
+
+  <!-- Telegram Channel Popup -->
+  <div class="telegram-channel-popup" id="telegram-channel-popup">
+    <span class="modal-close" onclick="closeTelegramChannelPopup()">✖</span>
+    <h3 class="text-base font-bold text-gray-900">Join Our Telegram Channel</h3>
+    <p class="text-xs mt-2 text-gray-700">Stay updated with exclusive offers!</p>
+    <button onclick="joinTelegramChannel()" class="w-full">Join Channel</button>
+    <p class="text-xs mt-2 text-gray-700">Or send us a message:</p>
+    <textarea id="telegram-channel-message" placeholder="Hi! I have a question about your channel!" class="mt-2"></textarea>
+    <button onclick="sendTelegramChannelMessage()" class="w-full">Send Message</button>
+  </div>
+
+  <!-- YouTube Subscribe Popup -->
+  <div class="youtube-subscribe-popup" id="youtube-subscribe-popup">
+    <span class="modal-close" onclick="closeYouTubeSubscribePopup()">✖</span>
+    <h3 class="text-base font-bold text-gray-900">Subscribe to Our YouTube Channel</h3>
+    <p class="text-xs mt-2 text-gray-700">Watch our latest videos and tutorials!</p>
+    <button onclick="subscribeYouTubeChannel()" class="w-full">Subscribe</button>
+    <p class="text-xs mt-2 text-gray-700">Or send us feedback:</p>
+    <textarea id="youtube-feedback-message" placeholder="Hi! I love your videos!" class="mt-2"></textarea>
+    <button onclick="sendYouTubeFeedback()" class="w-full">Send Feedback</button>
+  </div>
+
+  <!-- Instagram Subscribe Popup -->
+  <div class="instagram-subscribe-popup" id="instagram-subscribe-popup">
+    <span class="modal-close" onclick="closeInstagramSubscribePopup()">✖</span>
+    <h3 class="text-base font-bold text-gray-900">Follow Us on Instagram</h3>
+    <p class="text-xs mt-2 text-gray-700">Stay updated with our latest posts!</p>
+    <button onclick="followInstagram()" class="w-full">Follow</button>
+    <p class="text-xs mt-2 text-gray-700">Or send us a message:</p>
+    <textarea id="instagram-message" placeholder="Hi! I love your posts!" class="mt-2"></textarea>
+    <button onclick="sendInstagramMessage()" class="w-full">Send Message</button>
+  </div>
+
+  <!-- WhatsApp Chat Button -->
+  <div class="whatsapp-button" onclick="toggleWhatsAppPopup()" aria-label="Open WhatsApp chat">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp Icon">
+  </div>
+
+  <!-- WhatsApp Channel Button -->
+  <div class="whatsapp-channel-button" onclick="toggleWhatsAppChannelPopup()" aria-label="Open WhatsApp channel">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp Channel Icon">
+  </div>
+
+  <!-- Telegram Channel Button -->
+  <div class="telegram-channel-button" onclick="toggleTelegramChannelPopup()" aria-label="Open Telegram channel">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram Channel Icon">
+  </div>
+
+  <!-- YouTube Subscribe Button -->
+  <div class="youtube-subscribe-button" onclick="toggleYouTubeSubscribePopup()" aria-label="Open YouTube subscribe">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YouTube Icon">
+  </div>
+
+  <!-- Instagram Subscribe Button -->
+  <div class="instagram-subscribe-button" onclick="toggleInstagramSubscribePopup()" aria-label="Open Instagram follow">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram Icon">
+  </div>
+
+  <!-- Sticky CTA -->
+  <a href="#featured-deals" class="sticky-cta">Explore Deals</a>
+
+  <!-- Content -->
+  <main class="content" id="main-content">
+    <!-- Header Section -->
+    <header class="header-section" role="banner">
+      <h1 class="text-4xl font-bold">My Affiliate Store</h1>
+      <p class="mt-2 text-base">Discover Top Deals & Explore Our Products</p>
+      <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6">
+        <a href="#featured-deals" class="bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 focus:ring-2 focus:ring-green-400 text-base font-semibold">Explore Deals</a>
+      </div>
+    </header>
+
+    <!-- Header Ad Banner -->
+    <div class="ad-banner">
+      <img src="https://via.placeholder.com/728x90?text=Header+Ad" alt="Header Advertisement">
+    </div>
+
+    <!-- Featured Deals Section -->
+    <section class="py-12" id="featured-deals" aria-label="Featured Deals">
+      <div class="container mx-auto px-4">
+        <h2 class="text-2xl font-bold text-center mb-6 text-white">Featured Deals</h2>
+        <div class="search-bar">
+          <input type="text" placeholder="Search products..." class="border rounded px-4 py-2 w-full focus:ring-2 focus:ring-green-400">
+        </div>
+        <div class="swiper">
+          <div class="swiper-wrapper" id="product-slider"></div>
+          <div class="swiper-button-prev custom-button-prev" aria-label="Previous slide"></div>
+          <div class="swiper-button-next custom-button-next" aria-label="Next slide"></div>
+          <div class="swiper-pagination mt-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YouTube Videos Section -->
+    <section class="video-section" id="youtube-videos" aria-label="YouTube Videos">
+      <div class="container mx-auto px-4">
+        <h2 class="text-2xl font-bold text-center mb-6 text-white">Watch Our Videos</h2>
+        <div class="video-grid" id="video-grid"></div>
+      </div>
+    </section>
+
+    <!-- Article Section -->
+    <section class="article-section hidden" id="article-section" aria-label="Articles">
+      <h2 class="text-xl font-bold text-center mb-6">Articles</h2>
+      <div>
+        <h3 class="text-lg font-semibold">Latest Articles</h3>
+        <a href="#" onclick="trackClick('Article 1', '#')">Top 10 Health Supplements for 2025</a>
+        <a href="#" onclick="trackClick('Article 2', '#')">How to Choose the Best Gadgets</a>
+        <a href="#" onclick="trackClick('Article 3', '#')">Fashion Trends for Men</a>
+      </div>
+    </section>
+
+    <!-- Review Section -->
+    <section class="review-section hidden" id="review-section" aria-label="Reviews">
+      <h2 class="text-xl font-bold text-center mb-6">Reviews</h2>
+      <div>
+        <h3 class="text-lg font-semibold">Customer Reviews</h3>
+        <p><strong>Zandu Livital:</strong> "Amazing product! Noticed improvements in just a week." - Rajesh K.</p>
+        <p><strong>Tech Gadget:</strong> "Great value for money, highly recommend!" - Priya S.</p>
+        <p><strong>Ajio Red Hot Sale:</strong> "Loved the discounts and quality!" - Anil M.</p>
+      </div>
+    </section>
+
+    <!-- User Profile Section -->
+    <section class="profile-section hidden" id="profile-section" aria-label="User Profile">
+      <h2 class="text-xl font-bold mb-4">Your Profile</h2>
+      <div>
+        <label for="profile-name" class="block text-gray-700 text-sm">Name</label>
+        <input type="text" id="profile-name" class="border rounded px-4 py-2" placeholder="Enter your name">
+      </div>
+      <div>
+        <label for="profile-email" class="block text-gray-700 text-sm">Email</label>
+        <input type="email" id="profile-email" class="border rounded px-4 py-2" placeholder="Enter your email">
+      </div>
+      <button id="save-profile" class="bg-green-500 text-white px-4 py-2 rounded mt-4 hover:bg-green-600 focus:ring-2 focus:ring-green-400 text-sm">Save Profile</button>
+      <div class="mt-6">
+        <h3 class="text-base font-semibold">Favorite Products</h3>
+        <div id="favorite-products" class="mt-2"></div>
+      </div>
+      <div class="mt-6">
+        <h3 class="text-base font-semibold">Click History</h3>
+        <table id="click-history" class="table-auto w-full border-collapse border border-gray-300 mt-2">
+          <thead>
+            <tr>
+              <th class="text-sm">Product</th>
+              <th class="text-sm">Link</th>
+              <th class="text-sm">Clicked At</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <a href="#" class="text-green-500 mt-4 inline-block hover:underline text-sm" onclick="showMainContent()">Back to Home</a>
+    </section>
+  </main>
+
+  <!-- Footer Navigation Bar -->
+  <nav class="footer-nav" role="navigation" aria-label="Main Navigation">
+    <a href="#" data-section="home" class="active" aria-label="Home"><span class="icon">🏠</span><span class="label">Home</span></a>
+    <a href="#" data-section="category" aria-label="Category"><span class="icon">📚</span><span class="label">Category</span></a>
+    <a href="#" data-section="article" aria-label="Article"><span class="icon">📝</span><span class="label">Article</span></a>
+    <a href="#" data-section="review" aria-label="Review"><span class="icon">⭐</span><span class="label">Review</span></a>
+  </nav>
+
+  <!-- Footer Ad Banner -->
+  <div class="footer-ad">
+    <img src="https://via.placeholder.com/468x60?text=Footer+Ad" alt="Footer Advertisement">
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>About Us</h3>
+        <p>My Affiliate Store brings you the best deals on health, electronics, and more. Shop with confidence through our trusted affiliate links.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="#main-content" onclick="showMainContent()">Home</a>
+        <a href="#featured-deals">Deals</a>
+        <a href="#" data-section="profile" onclick="navigateToSection('profile')">Profile</a>
+        <a href="#terms" onclick="trackClick('Terms', '#terms')">Terms</a>
+        <a href="#privacy" onclick="trackClick('Privacy', '#privacy')">Privacy</a>
+      </div>
+      <div class="footer-section">
+        <h3>Contact Us</h3>
+        <a href="mailto:support@myaffiliatestore.com" onclick="trackClick('Contact Email', 'mailto:support@myaffiliatestore.com')">support@myaffiliatestore.com</a>
+        <a href="tel:+919999999999" onclick="trackClick('Contact Phone', 'tel:+919999999999')">+91 99999 99999</a>
+        <a href="https://wa.me/919999999999" target="_blank" onclick="trackClick('WhatsApp Contact', 'https://wa.me/919999999999')">Chat on WhatsApp</a>
+      </div>
+      <div class="footer-section">
+        <h3>Follow Us</h3>
+        <div class="social-icons">
+          <a href="https://whatsapp.com/channel/YourChannelID" target="_blank" onclick="trackClick('WhatsApp Channel Footer', 'https://whatsapp.com/channel/YourChannelID')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
+          </a>
+          <a href="https://t.me/YourChannel" target="_blank" onclick="trackClick('Telegram Channel Footer', 'https://t.me/YourChannel')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram">
+          </a>
+          <a href="https://www.youtube.com/channel/YourChannelID" target="_blank" onclick="trackClick('YouTube Channel Footer', 'https://www.youtube.com/channel/YourChannelID')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YouTube">
+          </a>
+          <a href="https://www.instagram.com/YourUsername" target="_blank" onclick="trackClick('Instagram Footer', 'https://www.instagram.com/YourUsername')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram">
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 My Affiliate Store. All rights reserved.</p>
+      <p>We use affiliate links to earn commissions.</p>
+    </div>
+  </footer>
+
+  <!-- Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    // Product Data
+    const products = [
+      {
+        name: 'Zandu Livital 90 Tablets',
+        image: 'https://i.ibb.co/8K1kH3D/zandu-livital.jpg',
+        description: 'Revitalizes liver health with 100% Ayurvedic formula.',
+        affiliateLink: 'https://bitli.in/GiDiw97',
+        category: 'super-sellers',
+        price: '₹599',
+        discount: '10% Off'
+      },
+      {
+        name: 'Exclusive Health Deal',
+        image: 'https://via.placeholder.com/180?text=Sponsored+Health',
+        description: 'Premium health supplement for vitality.',
+        affiliateLink: '#',
+        category: 'super-sellers',
+        price: '₹799',
+        discount: 'Sponsored'
+      },
+      {
+        name: 'Flash Sale',
+        image: 'https://via.placeholder.com/180?text=Flash+Sale',
+        description: 'Huge discounts starting 2nd May!',
+        affiliateLink: '#',
+        category: 'electronics',
+        price: 'From ₹999',
+        discount: 'Up to 50% Off'
+      },
+      {
+        name: 'Tech Gadget Offer',
+        image: 'https://via.placeholder.com/180?text=Sponsored+Tech',
+        description: 'Latest tech gadget at unbeatable price.',
+        affiliateLink: '#',
+        category: 'electronics',
+        price: '₹1299',
+        discount: 'Sponsored'
+      },
+      {
+        name: 'Ajio Red Hot Sale',
+        image: 'https://via.placeholder.com/180?text=Ajio+Sale',
+        description: 'Live now with amazing offers!',
+        affiliateLink: '#',
+        category: 'mens',
+        price: 'From ₹499',
+        discount: '30% Off'
+      }
+    ];
+
+    // YouTube Video Data
+    const videos = [
+      {
+        title: 'Zandu Livital Product Review',
+        embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ', // Sample: Replace with real video ID
+        category: 'super-sellers'
+      },
+      {
+        title: 'Top Electronics Deals 2025',
+        embedUrl: 'https://www.youtube.com/embed/3tmd-ClpJxA', // Sample: Replace with real video ID
+        category: 'electronics'
+      },
+      {
+        title: 'Mens Fashion Trends',
+        embedUrl: 'https://www.youtube.com/embed/9bZkp7q19f0', // Sample: Replace with real video ID
+        category: 'mens'
+      }
+    ];
+
+    // Render YouTube Videos
+    function renderVideos(filteredVideos = videos) {
+      const videoGrid = document.getElementById('video-grid');
+      videoGrid.innerHTML = filteredVideos.map(video => `
+        <div class="video-card">
+          <iframe src="${video.embedUrl}" title="${video.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <h3>${video.title}</h3>
+        </div>
+      `).join('');
+    }
+
+    // Initialize Swiper with Products
+    let swiper;
+    function initSlider(filteredItems = products) {
+      const swiperWrapper = document.getElementById('product-slider');
+      swiperWrapper.innerHTML = filteredItems.map(item => `
+        <article class="swiper-slide">
+          ${item.discount ? `<span class="deal-badge">${item.discount}</span>` : ''}
+          <img src="${item.image}" alt="${item.name}" loading="lazy">
+          <h3 class="text-base font-semibold mb-2 text-gray-900">${item.name}</h3>
+          <p class="text-gray-700 mb-2 text-sm">${item.description}</p>
+          <p class="price-tag text-sm">${item.price}</p>
+          <a href="${item.affiliateLink}" target="_blank" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300 focus:ring-2 focus:ring-red-400 text-sm" data-product="${item.name}" onclick="trackClick('${item.name}', '${item.affiliateLink}')">Shop Now</a>
+          <div class="quick-view text-sm" onclick="showQuickView('${item.name}', '${item.image}', '${item.description}', '${item.price}', '${item.affiliateLink}')">Quick View</div>
+          <span class="favorite-button ${isFavorited(item.name) ? 'favorited' : ''}" data-product="${item.name}" onclick="toggleFavorite('${item.name}')" role="button" aria-label="Toggle favorite for ${item.name}">♥</span>
+        </article>
+      `).join('');
+      
+      if (swiper) swiper.destroy(true, true);
+      swiper = new Swiper('.swiper', {
+        loop: true,
+        effect: 'coverflow',
+        grabCursor: true,
+        centeredSlides: true,
+        slidesPerView: 1,
+        spaceBetween: 20,
+        coverflowEffect: {
+          rotate: 30,
+          stretch: 0,
+          depth: 50,
+          modifier: 1,
+          slideShadows: true
+        },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        autoplay: { delay: 5000, disableOnInteraction: false },
+        breakpoints: {
+          640: { 
+            slidesPerView: 2, 
+            spaceBetween: 20,
+            coverflowEffect: { rotate: 30, depth: 50 }
+          },
+          1024: { 
+            slidesPerView: 3, 
+            spaceBetween: 30,
+            coverflowEffect: { rotate: 50, depth: 100 }
+          }
+        }
+      });
+    }
+
+    // Search Products
+    function filterProducts(query) {
+      const filtered = products.filter(item => 
+        item.name.toLowerCase().includes(query.toLowerCase()) ||
+        item.description.toLowerCase().includes(query.toLowerCase())
+      );
+      initSlider(filtered);
+    }
+
+    // Filter Products and Videos by Category
+    function filterByCategory(category) {
+      const filteredProducts = category === 'all' ? products : products.filter(item => item.category === category);
+      const filteredVideos = category === 'all' ? videos : videos.filter(video => video.category === category);
+      initSlider(filteredProducts);
+      renderVideos(filteredVideos);
+      closeCategoryModal();
+      trackClick(`Category: ${category}`, `#${category}`);
+    }
+
+    // Category Modal Functions
+    function showCategoryModal() {
+      document.getElementById('category-modal').style.display = 'flex';
+      trackClick('Category Tab', '#category');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('category-modal').style.display = 'none';
+    }
+
+    // Navigation
+    function navigateToSection(section) {
+      document.querySelector('.footer-nav a.active')?.classList.remove('active');
+      document.querySelector(`.footer-nav a[data-section="${section}"]`).classList.add('active');
+      
+      document.getElementById('main-content').classList.add('hidden');
+      document.getElementById('profile-section').classList.add('hidden');
+      document.getElementById('article-section').classList.add('hidden');
+      document.getElementById('review-section').classList.add('hidden');
+
+      if (section === 'home') {
+        document.getElementById('main-content').classList.remove('hidden');
+        initSlider();
+        renderVideos();
+      } else if (section === 'category') {
+        showCategoryModal();
+        document.getElementById('main-content').classList.remove('hidden');
+      } else if (section === 'article') {
+        document.getElementById('article-section').classList.remove('hidden');
+      } else if (section === 'review') {
+        document.getElementById('review-section').classList.remove('hidden');
+      } else if (section === 'profile') {
+        document.getElementById('profile-section').classList.remove('hidden');
+        loadProfile();
+      }
+      trackClick(`${section.charAt(0).toUpperCase() + section.slice(1)} Tab`, `#${section}`);
+    }
+
+    document.querySelectorAll('.footer-nav a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const section = link.dataset.section;
+        navigateToSection(section);
+      });
+    });
+
+    // WhatsApp Chat Popup Functions
+    function toggleWhatsAppPopup() {
+      const popup = document.getElementById('whatsapp-popup');
+      popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
+      if (popup.style.display === 'flex') {
+        document.getElementById('whatsapp-message').focus();
+        trackClick('WhatsApp Chat Button', 'whatsapp://chat');
+      }
+    }
+
+    function closeWhatsAppPopup() {
+      document.getElementById('whatsapp-popup').style.display = 'none';
+    }
+
+    function sendWhatsAppMessage() {
+      const message = document.getElementById('whatsapp-message').value || 'Hi! I\'m interested in your deals!';
+      const phoneNumber = '91XXXXXXXXXX'; // Placeholder: Replace with your number
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+      trackClick('WhatsApp Message Sent', whatsappUrl);
+      window.open(whatsappUrl, '_blank');
+      closeWhatsAppPopup();
+    }
+
+    // WhatsApp Channel Popup Functions
+    function toggleWhatsAppChannelPopup() {
+      const popup = document.getElementById('whatsapp-channel-popup');
+      popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
+      if (popup.style.display === 'flex') {
+        document.getElementById('whatsapp-channel-message').focus();
+        trackClick('WhatsApp Channel Button', 'https://whatsapp.com/channel/YourChannelID');
+      }
+    }
+
+    function closeWhatsAppChannelPopup() {
+      document.getElementById('whatsapp-channel-popup').style.display = 'none';
+    }
+
+    function joinWhatsAppChannel() {
+      const channelLink = 'https://whatsapp.com/channel/YourChannelID'; // Placeholder: Replace with your channel link
+      trackClick('Join WhatsApp Channel', channelLink);
+      window.open(channelLink, '_blank');
+    }
+
+    function sendChannelMessage() {
+      const message = document.getElementById('whatsapp-channel-message').value || 'Hi! I have a question about your channel!';
+      const phoneNumber = '91XXXXXXXXXX'; // Placeholder: Replace with your number
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+      trackClick('WhatsApp Channel Message Sent', whatsappUrl);
+      window.open(whatsappUrl, '_blank');
+      closeWhatsAppChannelPopup();
+    }
+
+    // Telegram Channel Popup Functions
+    function toggleTelegramChannelPopup() {
+      const popup = document.getElementById('telegram-channel-popup');
+      popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
+      if (popup.style.display === 'flex') {
+        document.getElementById('telegram-channel-message').focus();
+        trackClick('Telegram Channel Button', 'https://t.me/YourChannel');
+      }
+    }
+
+    function closeTelegramChannelPopup() {
+      document.getElementById('telegram-channel-popup').style.display = 'none';
+    }
+
+    function joinTelegramChannel() {
+      const channelLink = 'https://t.me/YourChannel'; // Placeholder: Replace with your channel link
+      trackClick('Join Telegram Channel', channelLink);
+      window.open(channelLink, '_blank');
+    }
+
+    function sendTelegramChannelMessage() {
+      const message = document.getElementById('telegram-channel-message').value || 'Hi! I have a question about your channel!';
+      const telegramHandle = '+91XXXXXXXXXX'; // Placeholder: Replace with your number or username
+      const encodedMessage = encodeURIComponent(message);
+      const telegramUrl = `https://t.me/${telegramHandle}?text=${encodedMessage}`;
+      trackClick('Telegram Channel Message Sent', telegramUrl);
+      window.open(telegramUrl, '_blank');
+      closeTelegramChannelPopup();
+    }
+
+    // YouTube Subscribe Popup Functions
+    function toggleYouTubeSubscribePopup() {
+      const popup = document.getElementById('youtube-subscribe-popup');
+      popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
+      if (popup.style.display === 'flex') {
+        document.getElementById('youtube-feedback-message').focus();
+        trackClick('YouTube Subscribe Button', 'https://www.youtube.com/channel/YourChannelID');
+      }
+    }
+
+    function closeYouTubeSubscribePopup() {
+      document.getElementById('youtube-subscribe-popup').style.display = 'none';
+    }
+
+    function subscribeYouTubeChannel() {
+      const channelLink = 'https://www.youtube.com/channel/YourChannelID'; // Placeholder: Replace with your channel link
+      trackClick('Subscribe YouTube Channel', channelLink);
+      window.open(channelLink, '_blank');
+    }
+
+    function sendYouTubeFeedback() {
+      const message = document.getElementById('youtube-feedback-message').value || 'Hi! I love your videos!';
+      const phoneNumber = '91XXXXXXXXXX'; // Placeholder: Replace with your number
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+      trackClick('YouTube Feedback Sent', whatsappUrl);
+      window.open(whatsappUrl, '_blank');
+      closeYouTubeSubscribePopup();
+    }
+
+    // Instagram Subscribe Popup Functions
+    function toggleInstagramSubscribePopup() {
+      const popup = document.getElementById('instagram-subscribe-popup');
+      popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
+      if (popup.style.display === 'flex') {
+        document.getElementById('instagram-message').focus();
+        trackClick('Instagram Subscribe Button', 'https://www.instagram.com/YourUsername');
+      }
+    }
+
+    function closeInstagramSubscribePopup() {
+      document.getElementById('instagram-subscribe-popup').style.display = 'none';
+    }
+
+    function followInstagram() {
+      const instagramLink = 'https://www.instagram.com/YourUsername'; // Placeholder: Replace with your profile link
+      trackClick('Follow Instagram', instagramLink);
+      window.open(instagramLink, '_blank');
+    }
+
+    function sendInstagramMessage() {
+      const message = document.getElementById('instagram-message').value || 'Hi! I love your posts!';
+      const instagramUsername = 'YourUsername'; // Placeholder: Replace with your username
+      const encodedMessage = encodeURIComponent(message);
+      const instagramUrl = `https://www.instagram.com/direct/t/${instagramUsername}?text=${encodedMessage}`;
+      trackClick('Instagram Message Sent', instagramUrl);
+      window.open(instagramUrl, '_blank');
+      closeInstagramSubscribePopup();
+    }
+
+    // Profile Management
+    function sanitizeInput(input) {
+      const div = document.createElement('div');
+      div.textContent = input;
+      return div.innerHTML;
+    }
+
+    function saveProfile() {
+      const name = sanitizeInput(document.getElementById('profile-name').value);
+      const email = sanitizeInput(document.getElementById('profile-email').value);
+      if (name && email) {
+        localStorage.setItem('userProfile', JSON.stringify({ name, email }));
+        alert('Profile saved!');
+        loadProfile();
+      } else {
+        alert('Please enter both name and email.');
+      }
+    }
+
+    function loadProfile() {
+      const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+      document.getElementById('profile-name').value = profile.name || '';
+      document.getElementById('profile-email').value = profile.email || '';
+
+      const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+      const favoriteProducts = document.getElementById('favorite-products');
+      favoriteProducts.innerHTML = favorites.length ? favorites.map(name => {
+        const product = products.find(p => p.name === name);
+        return product ? `
+          <div class="flex justify-between items-center p-2 border-b border-gray-300 text-sm">
+            <span>${product.name}</span>
+            <button class="text-red-500 hover:text-red-700" onclick="toggleFavorite('${product.name}')" aria-label="Remove ${product.name} from favorites">Remove</button>
+          </div>
+        ` : '';
+      }).join('') : '<p class="text-sm">No favorite products.</p>';
+
+      const clickHistory = JSON.parse(localStorage.getItem('clickHistory') || '[]');
+      const clickTable = document.getElementById('click-history').querySelector('tbody');
+      clickTable.innerHTML = clickHistory.length ? clickHistory.map(click => `
+        <tr>
+          <td class="text-sm">${click.product}</td>
+          <td class="text-sm"><a href="${click.link}" target="_blank">${click.link}</a></td>
+          <td class="text-sm">${new Date(click.timestamp).toLocaleString()}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="3" class="text-sm">No click history.</td></tr>';
+    }
+
+    function isFavorited(productName) {
+      const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+      return favorites.includes(productName);
+    }
+
+    function toggleFavorite(productName) {
+      let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+      if (favorites.includes(productName)) {
+        favorites = favorites.filter(name => name !== productName);
+      } else {
+        favorites.push(productName);
+      }
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+      initSlider();
+      if (!document.getElementById('profile-section').classList.contains('hidden')) {
+        loadProfile();
+      }
+    }
+
+    function trackClick(name, link) {
+      const clickHistory = JSON.parse(localStorage.getItem('clickHistory') || '[]');
+      clickHistory.push({ product: name, link, timestamp: new Date().toISOString() });
+      localStorage.setItem('clickHistory', JSON.stringify(clickHistory));
+    }
+
+    function showQuickView(name, image, description, price, link) {
+      const modal = document.getElementById('quick-view-modal');
+      document.getElementById('modal-image').src = image;
+      document.getElementById('modal-image').alt = name;
+      document.getElementById('modal-name').textContent = name;
+      document.getElementById('modal-description').textContent = description;
+      document.getElementById('modal-price').textContent = price;
+      document.getElementById('modal-link').href = link;
+      document.getElementById('modal-link').setAttribute('onclick', `trackClick('${name}', '${link}')`);
+      modal.style.display = 'flex';
+    }
+
+    function closeQuickView() {
+      document.getElementById('quick-view-modal').style.display = 'none';
+    }
+
+    function showMainContent() {
+      navigateToSection('home');
+    }
+
+    function closeWelcomePopup() {
+      document.getElementById('welcome-popup').style.display = 'none';
+      localStorage.setItem('welcomeShown', 'true');
+    }
+
+    // Show Welcome Popup for First-Time Visitors
+    if (!localStorage.getItem('welcomeShown')) {
+      setTimeout(() => {
+        document.getElementById('welcome-popup').style.display = 'block';
+      }, 2000);
+    }
+
+    document.getElementById('save-profile').addEventListener('click', saveProfile);
+    document.querySelector('.search-bar input').addEventListener('input', e => filterProducts(e.target.value));
+
+    // Initialize
+    initSlider();
+    renderVideos();
+  </script>
+</body>
+</html>
